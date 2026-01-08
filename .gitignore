@@ -1,0 +1,60 @@
+# Environment & Secrets
+.env
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+
+# Portable Environments (Ignore content, keep structure)
+portable_python/*
+!portable_python/.gitkeep
+python_portable/*
+!python_portable/.gitkeep
+ollama_portable/*
+!ollama_portable/.gitkeep
+
+# Database & RAG (Ignore content, keep structure)
+data/*
+!data/.gitkeep
+
+# Chat History (Ignore content, keep structure)
+chats/*
+!chats/.gitkeep
+
+# Ignore other specific data types just in case
+*.sqlite
+*.pkl
+*.db
+*.lance
+
+# Configuration
+# Keep custom_entities.json if you want to ship default configs, 
+# otherwise add it to ignore. Keeping it for now.
+# custom_entities.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Models
+models/
+*.bin
+*.pt

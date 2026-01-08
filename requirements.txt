@@ -1,0 +1,25 @@
+# Core App
+streamlit
+st-tailwind
+python-dotenv
+requests
+
+# Privacy Engine
+presidio-analyzer
+presidio-anonymizer
+faker
+gliner
+spacy
+
+# LLM Providers
+openai
+google-genai
+
+# RAG & ML (SimpleRAG)
+sentence-transformers
+numpy
+torch
+transformers
+pymupdf
+pdfplumber
+python-docx

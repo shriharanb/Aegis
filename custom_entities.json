@@ -1,0 +1,16 @@
+{
+    "permanent": [
+        {
+            "term": "TestCorp",
+            "type": "ORGANIZATION"
+        },
+        {
+            "term": "coimbatore",
+            "type": "LOCATION"
+        },
+        {
+            "term": "hari",
+            "type": "PERSON"
+        }
+    ]
+}
