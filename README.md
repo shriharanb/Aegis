@@ -5,7 +5,7 @@
 
 ---
 
-## 🚀 Key Features
+## Key Features
 
 *   **🔒 Intelligent PII Masking**:
     *   **Dual Mode Engine**:
@@ -28,7 +28,7 @@
 
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 | Component | Technology |
 | :--- | :--- |
@@ -41,7 +41,7 @@
 
 ---
 
-## � Project Structure
+## Project Structure
 
 ```text
 H:/AEGIS_USB/
@@ -62,7 +62,7 @@ H:/AEGIS_USB/
 
 ---
 
-## ⚡ Setup & Installation
+## Setup & Installation
 
 ### Prerequisites
 *   Python 3.10+
@@ -90,7 +90,7 @@ streamlit run app.py
 
 ---
 
-## � How It Works
+## How It Works
 
 1.  **Input**: User types a prompt (e.g., *"Draft an email to Arjun at arjun@google.com"*).
 2.  **Masking**: The engine detects "Arjun" (PERSON) and "arjun@google.com" (EMAIL).
@@ -104,7 +104,7 @@ streamlit run app.py
 
 ---
 
-## ⚠️ Privacy Note
+## Privacy Note
 **Project AEGIS** is designed to minimize data exposure.
 *   **API Keys** are stored in your local session/environment variables.
 *   **Chat History** is saved locally in the `chats/` directory.
