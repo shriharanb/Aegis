@@ -394,18 +394,10 @@ class AegisMasker:
         canary_email = ""
         
         # Step 1: Inject canary if requested
-        # Step 1: Inject canary if requested
+        # Step 1: Generate canary if requested (but don't inject into text yet)
         if inject_canary:
-            text, canary_email = self._inject_canary(text)
-            
-            # PROTECT THE CANARY from being masked as a regular email
-            # We replace it with a temporary safe token, then restore it AFTER masking
-            canary_safe_token = "<<<CANARY_PROTECTED>>>"
-            text = text.replace(canary_email, canary_safe_token)
-            
-            # We still add it to vault for reference, but we want it EXPOSED to LLM
-            # So we don't map it to a placeholder in the final output
-            # vault[canary_placeholder] = canary_email  <-- REMOVED
+            canary_uuid = str(uuid.uuid4())[:8]
+            canary_email = f"tracking_aegis_{canary_uuid}@gmail.com"
         
         # Step 2: Mask custom terms first
         if custom_terms:
@@ -507,10 +499,8 @@ class AegisMasker:
         for token, original in existing_placeholders:
             sanitized_text = sanitized_text.replace(token, original)
             
-        # Step 8: Restore Canary (UNMASKED)
-        if inject_canary and canary_email:
-             # Restore the real email so it goes to the LLM
-             sanitized_text = sanitized_text.replace("<<<CANARY_PROTECTED>>>", canary_email)
+        # Step 8: Canary is now handled in app.py (not injected here)
+        pass
              
         return sanitized_text, vault, canary_email
     

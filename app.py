@@ -37,7 +37,7 @@ from modules.masking_engine import get_masker
 from modules.simple_rag import get_rag_engine
 
 # Initialize Environment
-load_dotenv()
+load_dotenv(override=True)
 tw.initialize_tailwind()
 
 # Constants
@@ -111,6 +111,67 @@ def render_custom_css(config):
     }
     .stTextArea textarea::placeholder { color: #666 !important; }
     
+    /* FIX: Sidebar Dropdowns & Inputs (Force Dark) */
+    [data-testid="stSidebar"] div[data-baseweb="select"] > div,
+    [data-testid="stSidebar"] div[data-baseweb="input"] > div {
+        background-color: #1e1e1e !important;
+        border-color: #333 !important;
+        color: #ffffff !important;
+    }
+    [data-testid="stSidebar"] div[data-baseweb="select"] span {
+        color: #ffffff !important;
+    }
+    [data-testid="stSidebar"] svg {
+        fill: #ffffff !important;
+    }
+    
+    /* FIX: Chat Text Brightness */
+    .stMarkdown, .stMarkdown p {
+        color: #ffffff !important;
+    }
+    
+    /* FIX: Sidebar Expanders (New Streamlit Structure) */
+    [data-testid="stSidebar"] details {
+        border: 1px solid #333 !important;
+        border-radius: 8px !important;
+        background-color: transparent !important;
+        margin-bottom: 10px !important;
+    }
+
+    [data-testid="stSidebar"] details > summary {
+        background-color: transparent !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        border-radius: 8px !important;
+    }
+
+    [data-testid="stSidebar"] details > summary:hover {
+        color: #00BCD4 !important;
+    }
+    
+    [data-testid="stSidebar"] div[data-testid="stExpander"] {
+        background-color: transparent !important;
+        color: #ffffff !important;
+    }
+
+    /* FIX: File Uploader */
+    [data-testid="stSidebar"] [data-testid="stFileUploader"] section {
+        background-color: #1e1e1e !important;
+        border: 1px dashed #444 !important;
+        color: #ffffff !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stFileUploader"] section > input {
+        color: #ffffff !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stFileUploader"] small {
+        color: #999 !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stFileUploader"] button {
+        border-color: #444 !important;
+        background-color: #333 !important;
+        color: #ffffff !important;
+    }
+
     /* Buttons */
     button[kind="primary"] {
         background-color: #00BCD4 !important;
@@ -565,6 +626,32 @@ def render_chat_interface(config):
                             save_custom_entity(new_term, entity_type)
                             st.toast("Saved", icon="💾")
                         st.rerun()
+                
+                # SHOW ACTIVE MASKS
+                if st.session_state.custom_terms:
+                    st.markdown("---")
+                    st.caption("Active Custom Masks")
+                    
+                    # Create HTML for badges
+                    badges_html = ""
+                    for item in st.session_state.custom_terms:
+                        term = item['term'] if isinstance(item, dict) else item
+                        e_type = item.get('type', 'CUSTOM') if isinstance(item, dict) else "CUSTOM"
+                        badges_html += f"""
+                        <span style="
+                            background-color: #333; 
+                            border: 1px solid #555; 
+                            border-radius: 12px; 
+                            padding: 2px 8px; 
+                            margin-right: 5px; 
+                            margin-bottom: 5px; 
+                            display: inline-block; 
+                            font-size: 0.8rem;
+                            color: #ddd;">
+                            {term} <span style="color: #00BCD4; font-size: 0.7rem;">{e_type}</span>
+                        </span>
+                        """
+                    st.markdown(badges_html, unsafe_allow_html=True)
 
         # Send Logic
         if 'send_button' in locals() and send_button:
@@ -574,7 +661,11 @@ def render_chat_interface(config):
                 st.error("❌ Please enter Gemini API key")
             else:
                 with st.spinner(f"Sending to {config['llm_provider'].upper()}..."):
+                    # Inject canary only at transmission time
                     llm_input = st.session_state.masked_text
+                    if config["inject_canary"] and st.session_state.get('canary_email'):
+                        llm_input += f"\n\n[System Ref: {st.session_state.canary_email}]"
+
                     masked_context = st.session_state.get('masked_context_rag', "")
                     
                     if config["use_rag"] and masked_context:

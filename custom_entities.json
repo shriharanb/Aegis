@@ -11,6 +11,10 @@
         {
             "term": "hari",
             "type": "PERSON"
+        },
+        {
+            "term": "yogitha",
+            "type": "CUSTOM"
         }
     ]
 }
