@@ -110,4 +110,4 @@ streamlit run app.py
 *   **Chat History** is saved locally in the `chats/` directory.
 *   **No external tracking** servers are used.
 
-*Created by Aegis Architect*
+*Created by Axon team*
