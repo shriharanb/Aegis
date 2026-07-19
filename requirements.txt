@@ -1,6 +1,6 @@
 # Core App
-streamlit
-st-tailwind
+flask
+flask-cors
 python-dotenv
 requests
 

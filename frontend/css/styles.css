@@ -1,0 +1,470 @@
+/* ================================================================== */
+/* AEGIS — Custom Styles                                              */
+/* Works alongside Tailwind CSS                                       */
+/* ================================================================== */
+
+/* ---- Base Reset ---- */
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---- Custom Scrollbar ---- */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #333;
+    border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* ================================================================== */
+/* SIDEBAR                                                            */
+/* ================================================================== */
+.sidebar-collapsed {
+    width: 56px;
+    min-width: 56px;
+}
+
+.sidebar-expanded {
+    width: 260px;
+    min-width: 260px;
+}
+
+.sidebar-expanded .sidebar-content {
+    opacity: 1 !important;
+    pointer-events: auto;
+}
+
+.sidebar-expanded .sidebar-label {
+    opacity: 1 !important;
+}
+
+.sidebar-collapsed .sidebar-content {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ---- Sidebar Section Toggle Arrows ---- */
+.section-arrow.rotated {
+    transform: rotate(180deg);
+}
+
+/* ---- Sidebar Select ---- */
+.sidebar-select {
+    width: 100%;
+    padding: 8px 12px;
+    background: #1e1e1e;
+    border: 1px solid #2a2a2a;
+    border-radius: 10px;
+    color: #ffffff;
+    font-size: 0.8rem;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    transition: border-color 0.2s;
+}
+
+.sidebar-select:hover,
+.sidebar-select:focus {
+    border-color: #00BCD4;
+}
+
+.sidebar-select option {
+    background: #1e1e1e;
+    color: #fff;
+}
+
+/* ---- Sidebar Input ---- */
+.sidebar-input {
+    width: 100%;
+    padding: 8px 12px;
+    background: #1e1e1e;
+    border: 1px solid #2a2a2a;
+    border-radius: 10px;
+    color: #ffffff;
+    font-size: 0.75rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.sidebar-input:focus {
+    border-color: #00BCD4;
+}
+
+.sidebar-input::placeholder {
+    color: #555;
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+}
+
+/* ================================================================== */
+/* TOGGLE SWITCHES                                                    */
+/* ================================================================== */
+.toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+}
+
+.toggle-switch {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 36px;
+    height: 20px;
+    background: #333;
+    border-radius: 10px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.3s;
+    outline: none;
+    flex-shrink: 0;
+}
+
+.toggle-switch::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background: #888;
+    border-radius: 50%;
+    top: 2px;
+    left: 2px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.toggle-switch:checked {
+    background: #00BCD4;
+}
+
+.toggle-switch:checked::after {
+    left: 18px;
+    background: #fff;
+}
+
+/* ================================================================== */
+/* INPUT BAR COMPOSITE                                                */
+/* ================================================================== */
+.input-bar {
+    background: linear-gradient(145deg, #c8c8c8 0%, #b0b0b0 100%);
+    box-shadow:
+        0 4px 20px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.input-bar:focus-within {
+    box-shadow:
+        0 4px 30px rgba(0, 188, 212, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* ---- Prompt textarea auto-resize ---- */
+#promptInput {
+    font-family: 'Inter', sans-serif;
+    line-height: 1.5;
+    max-height: 120px;
+    overflow-y: auto;
+}
+
+/* ---- Mask Button ---- */
+.mask-button {
+    background: rgba(0, 0, 0, 0.15);
+    color: #444;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+}
+
+.mask-button:hover {
+    background: rgba(0, 0, 0, 0.25);
+    color: #222;
+    transform: scale(1.02);
+}
+
+.mask-button:active {
+    transform: scale(0.98);
+}
+
+/* ---- Send Button ---- */
+.send-button {
+    background: #00BCD4;
+    color: #000;
+    border: none;
+    cursor: pointer;
+}
+
+.send-button:hover {
+    background: #00ACC1;
+    transform: scale(1.02);
+    box-shadow: 0 2px 12px rgba(0, 188, 212, 0.4);
+}
+
+.send-button:active {
+    transform: scale(0.98);
+}
+
+.send-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* ================================================================== */
+/* CHAT BUBBLES                                                       */
+/* ================================================================== */
+
+/* ---- User Message (right-aligned dark pill) ---- */
+.chat-user-bubble {
+    background: #444;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 20px 20px 4px 20px;
+    max-width: 75%;
+    margin-left: auto;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    word-wrap: break-word;
+    animation: fadeUp 0.3s ease-out;
+}
+
+/* ---- Assistant Response Card ---- */
+.chat-response-card {
+    background: #f0f0f0;
+    border-radius: 16px;
+    max-width: 85%;
+    overflow: hidden;
+    animation: fadeUp 0.4s ease-out;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* ---- Response Tabs ---- */
+.response-tabs {
+    display: flex;
+    gap: 0;
+    background: transparent;
+    padding: 8px 16px 0;
+    justify-content: flex-end;
+}
+
+.response-tab {
+    padding: 6px 16px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: none;
+    background: transparent;
+    color: #888;
+    cursor: pointer;
+    border-radius: 8px 8px 0 0;
+    transition: all 0.2s;
+    position: relative;
+}
+
+.response-tab.active {
+    color: #333;
+}
+
+.response-tab.active::after {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: #4CAF50;
+    border-radius: 50%;
+    margin-left: 6px;
+    vertical-align: middle;
+}
+
+.response-tab:hover:not(.active) {
+    color: #555;
+}
+
+/* ---- Response Content ---- */
+.response-content {
+    padding: 16px 20px 20px;
+    color: #333;
+    font-size: 0.875rem;
+    line-height: 1.7;
+    word-wrap: break-word;
+}
+
+.response-content p {
+    margin-bottom: 0.5em;
+}
+
+.response-content p:last-child {
+    margin-bottom: 0;
+}
+
+/* ---- Typing Indicator in Chat ---- */
+.chat-typing {
+    display: flex;
+    gap: 4px;
+    padding: 16px 20px;
+}
+
+.chat-typing span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #00BCD4;
+    animation: typing 1.2s ease-in-out infinite;
+}
+
+.chat-typing span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.chat-typing span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+/* ================================================================== */
+/* SESSION LIST ITEMS                                                 */
+/* ================================================================== */
+.session-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-size: 0.75rem;
+    color: #ccc;
+}
+
+.session-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.session-item.active {
+    background: rgba(0, 188, 212, 0.15);
+    color: #00BCD4;
+}
+
+/* ---- Session Delete Button ---- */
+.session-delete-btn {
+    display: none;
+    background: none;
+    border: none;
+    color: #666;
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: color 0.2s;
+}
+
+.session-item:hover .session-delete-btn {
+    display: inline-block;
+}
+
+.session-delete-btn:hover {
+    color: #ef4444;
+}
+
+/* ================================================================== */
+/* RESPONSIVE                                                         */
+/* ================================================================== */
+@media (max-width: 1024px) {
+    #sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        z-index: 30;
+    }
+
+    .sidebar-collapsed {
+        width: 0;
+        min-width: 0;
+        border: none;
+    }
+
+    .sidebar-expanded {
+        width: 280px;
+        min-width: 280px;
+    }
+}
+
+@media (max-width: 640px) {
+    header h1 {
+        font-size: 2rem !important;
+    }
+
+    .chat-user-bubble {
+        max-width: 90%;
+    }
+
+    .chat-response-card {
+        max-width: 95%;
+    }
+}
+
+/* ================================================================== */
+/* MISC UTILITY                                                       */
+/* ================================================================== */
+.fade-in {
+    animation: fadeIn 0.3s ease-out;
+}
+
+.fade-up {
+    animation: fadeUp 0.3s ease-out;
+}
+
+/* Active custom mask badges */
+.custom-mask-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 10px;
+    background: #333;
+    border: 1px solid #555;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    color: #ddd;
+    margin: 2px;
+}
+
+.custom-mask-badge .badge-type {
+    color: #00BCD4;
+    font-size: 0.65rem;
+    font-weight: 600;
+}
+
+/* ---- RAG Context Card in Chat ---- */
+.rag-context-card {
+    margin-bottom: 4px;
+}
+
+.rag-context-card .rotate-90 {
+    transform: rotate(90deg);
+}

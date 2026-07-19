@@ -1,43 +1,52 @@
 @echo off
-REM Project Aegis - Launcher Script
-REM This script launches the Streamlit application using portable Python
+setlocal
 
 echo.
-echo ========================================
-echo    Project Aegis - Privacy AI Firewall
-echo ========================================
+echo ============================================================
+echo    AEGIS - Zero Trace GenAI Proxy
+echo    http://localhost:5000
+echo ============================================================
 echo.
 
-REM Get the directory where this script is located
-set SCRIPT_DIR=%~dp0
+REM Change to the script's directory
+set "SCRIPT_DIR=%~dp0"
 cd /d "%SCRIPT_DIR%"
 
-REM Check if Python portable exists
-if not exist "python_portable\python.exe" (
-    echo [ERROR] Portable Python not found!
-    echo Please follow SETUP_GUIDE.md to install WinPython first.
-    echo.
-    pause
-    exit /b 1
+REM ---- Python resolution ----
+REM Prefer portable Python if bundled on USB
+if exist "python_portable\python.exe" (
+    set "PYTHON=%SCRIPT_DIR%python_portable\python.exe"
+    echo [INFO] Using portable Python: %SCRIPT_DIR%python_portable\python.exe
+) else (
+    REM Fall back to system Python
+    where python >nul 2>&1
+    if errorlevel 1 (
+        echo [ERROR] Python not found.
+        echo         Either place a portable Python at python_portable\python.exe
+        echo         or install Python and add it to PATH.
+        echo.
+        pause
+        exit /b 1
+    )
+    set "PYTHON=python"
+    echo [INFO] Using system Python
 )
 
-REM Find Python executable
-for /d %%i in (python_portable) do set PYTHON_PATH=%%i\python.exe
+REM ---- Optional: create .env from template if missing ----
+if not exist ".env" (
+    if exist ".env.template" (
+        copy ".env.template" ".env" >nul
+        echo [INFO] Created .env from template. Add your API keys inside it.
+    )
+)
 
-@REM REM Check if .env exists
-@REM if not exist ".env" (
-@REM     echo [WARNING] .env file not found!
-@REM     echo Please copy .env.template to .env and add your API keys.
-@REM     echo.
-@REM     pause
-@REM     exit /b 1
-@REM )
-
-echo [INFO] Starting Aegis Application...
-echo [INFO] Python: %PYTHON_PATH%
+echo.
+echo [INFO] Starting AEGIS Flask server...
+echo [INFO] The app will open automatically in your browser.
+echo [INFO] Press Ctrl+C in this window to stop the server.
 echo.
 
-REM Launch Streamlit
-"%PYTHON_PATH%" -m streamlit run app.py
+REM Launch Flask server (server.py auto-opens the browser after 1.5 s)
+"%PYTHON%" server.py
 
 pause

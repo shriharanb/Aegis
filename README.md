@@ -21,7 +21,7 @@
     *   **OpenAI** (GPT-4o, GPT-3.5)
     *   **Ollama** (Local LLMs via API)
 *   **🎨 Cyber-Aesthetic UI**:
-    *   Built with **Streamlit** & **TailwindCSS**.
+    *   Built with **Flask** + **HTML/Tailwind CSS/JavaScript**.
     *   Features smooth typing animations, dark mode, and real-time masking feedback.
 *   **🔌 Completely Portable**:
     *   Designed to run from a USB stick without system installation (using portable Python/Ollama).
@@ -32,7 +32,7 @@
 
 | Component | Technology |
 | :--- | :--- |
-| **Frontend** | Streamlit, st-tailwind |
+| **Frontend** | Flask, HTML, TailwindCSS (CDN), Vanilla JS |
 | **PII Detection** | Microsoft Presidio, GLiNER, Spacy |
 | **Data Generation** | Faker (Synthetic Data) |
 | **Vector Database** | Local FAISS-style storage (JSON/Pickle/Numpy) |
@@ -84,9 +84,9 @@ OPENAI_API_KEY=your_openai_key
 
 ### 3. Running the App
 ```bash
-streamlit run app.py
+python server.py
 ```
-*Or simply double-click `launch_aegis.bat` if configured.*
+*Or simply double-click `launch_aegis.bat` — it auto-opens http://localhost:5000.*
 
 ---
 

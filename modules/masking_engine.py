@@ -19,8 +19,8 @@ Author: Aegis Architect
 
 import uuid
 import re
+import warnings
 from typing import Dict, List, Tuple, Optional, Union
-import streamlit as st
 from presidio_analyzer import AnalyzerEngine, PatternRecognizer, Pattern
 from presidio_anonymizer import AnonymizerEngine
 from presidio_analyzer.nlp_engine import NlpEngineProvider
@@ -146,7 +146,7 @@ class AegisMasker:
             return analyzer
             
         except ImportError:
-            st.warning("GLiNER not available. Falling back to fast mode.")
+            warnings.warn("GLiNER not available. Falling back to fast mode.")
             return AnalyzerEngine()
     
     def _add_enhanced_date_recognizer(self):
@@ -420,9 +420,8 @@ class AegisMasker:
             existing_placeholders.append((token, placeholder))
             protected_text = protected_text.replace(placeholder, token, 1)
             
-            # Add to vault so it counts in stats (Self-mapping or flagged)
-            # Use a special key or just the placeholder itself
-            vault[placeholder] = "Pre-masked Value"
+            # Self-map so restoration leaves tag as-is (not "Pre-masked Value")
+            vault[placeholder] = placeholder
 
         # Step 3: Detect PII using Presidio or regex fallback
         if self.analyzer is not None:
@@ -557,36 +556,9 @@ class AegisMasker:
                     else:
                         unmasked_text = re.sub(pattern, original_value, unmasked_text, flags=re.IGNORECASE)
         
-        # STEP 3: Clean up any remaining LLM-created tags (not in vault)
-        def replace_unknown_tag(match):
-            tag = match.group(0)
-            # Only replace if this tag is NOT in our vault
-            if tag in vault:
-                return tag  # Keep it - shouldn't happen but safety check
-            
-            entity_type = match.group(1) if match.lastindex >= 1 else "REDACTED"
-            
-            # Map to generic replacements
-            replacements = {
-                "PERSON": "a team member",
-                "EMAIL": "email",
-                "PHONE": "phone number",
-                "LOCATION": "the location",
-                "ORGANIZATION": "the organization",
-                "USER": "user",
-                "ID": "ID",
-                "DRIVERS": "driver's license",
-                "LICENSE": "license"
-            }
-            
-            for key, value in replacements.items():
-                if key in entity_type.upper():
-                    return value
-            
-            return "information"
-        
-        # Remove LLM-invented tags like [PERSON_2], [USER_ID], etc.
-        unmasked_text = re.sub(r'\[([A-Z_]+)(?:_\d+)?\]', replace_unknown_tag, unmasked_text)
+        # STEP 3: Leave any remaining [TAG_N] tags as-is.
+        # They are legitimate masked tags the LLM preserved from the input —
+        # replacing them with generic words like "information" causes wrong output.
         
         # Final cleanup: Remove any stray partial tags
         unmasked_text = re.sub(r'(?:DDRESS|HONE|UMBER|ERSON|OCATION|MAIL)_\d+\]', '', unmasked_text)
@@ -604,12 +576,11 @@ class AegisMasker:
             if "CANARY" in alias:
                 continue
                 
-            # 2. Skip Pre-existing placeholders
-            # If the original value confirms it was already masked ("Pre-masked Value" marker)
-            if original_value == "Pre-masked Value":
+            # 2. Skip self-mapped placeholders (existing tags that map to themselves)
+            if alias == original_value:
                 continue
             
-            # Also catch if the original value looks like a tag (just in case logic changes)
+            # Also catch if the original value looks like a tag
             if re.match(r'^\[[A-Z_0-9]+\]$', original_value.strip()):
                 continue
 
@@ -623,12 +594,12 @@ class AegisMasker:
         return stats
 
 
-# Cached masker instance function (avoid st.cache_resource type compatibility issues)
+# Cached masker instance function
 def get_masker(mode: str = "fast") -> AegisMasker:
     """
     Get or create a cached AegisMasker instance.
-    Uses simple module-level caching to avoid Streamlit decorator issues.
-    
+    Uses module-level caching for efficient reuse across requests.
+
     Args:
         mode: Detection mode ('fast' or 'accurate')
         

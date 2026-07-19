@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEGIS — Zero Trace GenAI Proxy</title>
+    <meta name="description"
+        content="Privacy-Preserving AI Firewall. Your PII stays local, only anonymized queries reach the cloud.">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        aegis: {
+                            bg: '#1a1a1a',
+                            surface: '#141414',
+                            sidebar: '#0e0e0e',
+                            card: '#242424',
+                            border: '#2a2a2a',
+                            input: '#c8c8c8',
+                            accent: '#00BCD4',
+                            accentHover: '#00ACC1',
+                            success: '#4CAF50',
+                            muted: '#666666',
+                            textPrimary: '#ffffff',
+                            textSecondary: '#999999',
+                            userBubble: '#444444',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    animation: {
+                        'slide-in': 'slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                        'fade-in': 'fadeIn 0.4s ease-out',
+                        'fade-up': 'fadeUp 0.4s ease-out',
+                        'pulse-dot': 'pulseDot 1.5s ease-in-out infinite',
+                        'typing': 'typing 1.2s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        slideIn: {
+                            '0%': { transform: 'translateX(-100%)', opacity: '0' },
+                            '100%': { transform: 'translateX(0)', opacity: '1' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        fadeUp: {
+                            '0%': { opacity: '0', transform: 'translateY(12px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        pulseDot: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0.4' },
+                        },
+                        typing: {
+                            '0%': { opacity: '0.3' },
+                            '50%': { opacity: '1' },
+                            '100%': { opacity: '0.3' },
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="bg-aegis-bg text-white font-sans h-screen overflow-hidden select-none">
+
+    <!-- ================================================================== -->
+    <!-- LAYOUT WRAPPER -->
+    <!-- ================================================================== -->
+    <div class="flex h-screen relative">
+
+        <!-- ============================================================== -->
+        <!-- SIDEBAR -->
+        <!-- ============================================================== -->
+        <aside id="sidebar"
+            class="sidebar-collapsed bg-aegis-sidebar border-r border-aegis-border flex flex-col transition-all duration-300 ease-in-out overflow-hidden z-30">
+
+            <!-- Sidebar Toggle -->
+            <div class="flex items-center justify-between p-4 min-h-[60px]">
+                <button id="sidebarToggle" class="sidebar-toggle-btn p-2 rounded-lg hover:bg-white/5 transition-colors"
+                    title="Toggle sidebar">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" class="text-aegis-textSecondary">
+                        <rect x="2" y="2" width="7" height="7" rx="1.5" fill="currentColor" />
+                        <rect x="11" y="2" width="7" height="7" rx="1.5" fill="currentColor" />
+                        <rect x="2" y="11" width="7" height="7" rx="1.5" fill="currentColor" />
+                        <rect x="11" y="11" width="7" height="7" rx="1.5" fill="currentColor" />
+                    </svg>
+                </button>
+                <span
+                    class="sidebar-label text-xs font-semibold text-aegis-textSecondary tracking-wider uppercase opacity-0 transition-opacity duration-200">Settings</span>
+            </div>
+
+            <!-- Sidebar Content (scrollable) -->
+            <div
+                class="sidebar-content flex-1 overflow-y-auto overflow-x-hidden px-4 space-y-1 opacity-0 transition-opacity duration-200">
+
+                <!-- API Key Section -->
+                <div class="sidebar-section">
+                    <button
+                        class="section-toggle w-full flex items-center justify-between py-3 text-sm font-semibold text-white hover:text-aegis-accent transition-colors"
+                        data-section="apikey">
+                        <span>API key</span>
+                        <svg class="section-arrow w-4 h-4 transition-transform duration-200" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div class="section-body hidden" id="section-apikey">
+                        <div class="space-y-3 pb-4">
+                            <select id="apiProvider" class="sidebar-select">
+                                <option value="Gemini">Gemini</option>
+                                <option value="OpenAI">OpenAI</option>
+                            </select>
+                            <input type="password" id="apiKeyInput" class="sidebar-input" placeholder="API KEY HERE...">
+                            <button id="saveApiKey"
+                                class="w-full py-2 rounded-lg bg-aegis-accent/20 text-aegis-accent text-xs font-semibold hover:bg-aegis-accent/30 transition-colors">
+                                Save Key
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-aegis-border"></div>
+
+                <!-- LLM Provider Section -->
+                <div class="sidebar-section">
+                    <button
+                        class="section-toggle w-full flex items-center justify-between py-3 text-sm font-semibold text-white hover:text-aegis-accent transition-colors"
+                        data-section="llm">
+                        <span>LLM provider</span>
+                        <svg class="section-arrow w-4 h-4 transition-transform duration-200" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div class="section-body hidden" id="section-llm">
+                        <div class="space-y-3 pb-4">
+                            <select id="llmProvider" class="sidebar-select">
+                                <option value="gemini">Gemini</option>
+                                <option value="ollama">Ollama</option>
+                                <option value="openai">OpenAI</option>
+                            </select>
+                            <select id="llmModel" class="sidebar-select"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-aegis-border"></div>
+
+                <!-- Knowledge Base Section -->
+                <div class="sidebar-section">
+                    <button
+                        class="section-toggle w-full flex items-center justify-between py-3 text-sm font-semibold text-white hover:text-aegis-accent transition-colors"
+                        data-section="rag">
+                        <span>Knowledge Base</span>
+                        <svg class="section-arrow w-4 h-4 transition-transform duration-200" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div class="section-body hidden" id="section-rag">
+                        <div class="space-y-3 pb-4">
+                            <div class="relative">
+                                <input type="file" id="ragFileInput" multiple accept=".pdf,.txt,.md,.csv,.docx"
+                                    class="hidden">
+                                <button id="ragUploadBtn"
+                                    class="w-full py-3 border border-dashed border-aegis-border rounded-lg text-aegis-textSecondary text-xs hover:border-aegis-accent hover:text-aegis-accent transition-colors">
+                                    📄 Upload Documents
+                                </button>
+                            </div>
+                            <div id="ragFileList" class="hidden space-y-1"></div>
+                            <button id="ragIngestBtn"
+                                class="hidden w-full py-2 rounded-lg bg-aegis-accent text-black text-xs font-bold hover:bg-aegis-accentHover transition-colors">
+                                📥 Ingest
+                            </button>
+                            <div id="ragStats" class="hidden">
+                                <span class="text-xs text-aegis-success">✅ <span id="ragChunkCount">0</span>
+                                    chunks</span>
+                                <button id="ragClearBtn"
+                                    class="ml-2 text-xs text-red-400 hover:text-red-300 transition-colors">🗑️
+                                    Clear</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-aegis-border"></div>
+
+                <!-- Chat History Section -->
+                <div class="sidebar-section">
+                    <button
+                        class="section-toggle w-full flex items-center justify-between py-3 text-sm font-semibold text-white hover:text-aegis-accent transition-colors"
+                        data-section="history">
+                        <span>Chat History</span>
+                        <svg class="section-arrow w-4 h-4 transition-transform duration-200" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div class="section-body" id="section-history">
+                        <div class="space-y-2 pb-4">
+                            <div class="flex gap-2">
+                                <button id="newChatBtn"
+                                    class="flex-1 py-2 rounded-lg bg-white/5 text-white text-xs font-semibold hover:bg-white/10 transition-colors">
+                                    ➕ New Chat
+                                </button>
+                                <button id="saveChatBtn"
+                                    class="py-2 px-3 rounded-lg bg-white/5 text-white text-xs hover:bg-white/10 transition-colors"
+                                    title="Save Chat">
+                                    💾
+                                </button>
+                            </div>
+                            <div id="sessionList" class="space-y-1 max-h-[200px] overflow-y-auto custom-scrollbar">
+                                <p class="text-xs text-aegis-textSecondary py-2">No saved chats</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-aegis-border"></div>
+
+                <!-- Custom Masks Section -->
+                <div class="sidebar-section">
+                    <button
+                        class="section-toggle w-full flex items-center justify-between py-3 text-sm font-semibold text-white hover:text-aegis-accent transition-colors"
+                        data-section="custommasks">
+                        <span>Custom Masks</span>
+                        <svg class="section-arrow w-4 h-4 transition-transform duration-200" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div class="section-body hidden" id="section-custommasks">
+                        <div class="space-y-2 pb-4">
+                            <p class="text-xs text-aegis-textSecondary font-medium">Active Custom Masks</p>
+                            <div id="activeCustomMasksList"
+                                class="space-y-2 max-h-[250px] overflow-y-auto custom-scrollbar">
+                                <p class="text-xs text-aegis-muted italic">No custom masks</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Toggles -->
+            <div
+                class="sidebar-content border-t border-aegis-border px-4 py-4 space-y-3 opacity-0 transition-opacity duration-200">
+                <label class="toggle-row">
+                    <span class="text-xs font-medium text-white">Low Resource mode</span>
+                    <input type="checkbox" id="toggleLowResource" checked class="toggle-switch">
+                </label>
+                <label class="toggle-row">
+                    <span class="text-xs font-medium text-white">Enable RAG</span>
+                    <input type="checkbox" id="toggleRAG" class="toggle-switch">
+                </label>
+                <label class="toggle-row">
+                    <span class="text-xs font-medium text-white">Inject Canary</span>
+                    <input type="checkbox" id="toggleCanary" checked class="toggle-switch">
+                </label>
+            </div>
+        </aside>
+
+        <!-- Sidebar overlay for mobile -->
+        <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-20 hidden lg:hidden"></div>
+
+        <!-- ============================================================== -->
+        <!-- MAIN CONTENT -->
+        <!-- ============================================================== -->
+        <main class="flex-1 flex flex-col min-w-0 relative">
+
+            <!-- Header -->
+            <header class="px-8 pt-6 pb-2 flex-shrink-0">
+                <!-- Mobile sidebar toggle (visible when sidebar collapsed) -->
+                <button id="mobileSidebarToggle"
+                    class="lg:hidden mb-4 p-2 rounded-lg hover:bg-white/5 transition-colors">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" class="text-aegis-textSecondary">
+                        <rect x="2" y="2" width="7" height="7" rx="1.5" fill="currentColor" />
+                        <rect x="11" y="2" width="7" height="7" rx="1.5" fill="currentColor" />
+                        <rect x="2" y="11" width="7" height="7" rx="1.5" fill="currentColor" />
+                        <rect x="11" y="11" width="7" height="7" rx="1.5" fill="currentColor" />
+                    </svg>
+                </button>
+                <h1 class="text-4xl font-extrabold tracking-tight text-white leading-none">AEGIS</h1>
+                <p class="text-sm text-aegis-muted mt-1">Zero Trace GenAI Proxy - Your PII stays local, only anonymized
+                    queries reach the cloud</p>
+            </header>
+
+            <!-- Chat Messages Area -->
+            <div id="chatArea" class="flex-1 overflow-y-auto px-8 py-4 custom-scrollbar">
+                <!-- Welcome Screen (shown when no messages) -->
+                <div id="welcomeScreen" class="flex items-center justify-center h-full">
+                    <div class="text-center animate-fade-in">
+                        <div class="text-6xl mb-4 opacity-20">🛡️</div>
+                        <h3 class="text-lg font-semibold text-aegis-muted">Ready to protect your privacy.</h3>
+                        <p class="text-xs text-aegis-textSecondary mt-2 max-w-sm mx-auto">Type your prompt below. AEGIS
+                            will detect and mask any sensitive information before sending it to the cloud.</p>
+                    </div>
+                </div>
+
+                <!-- Chat Messages Container -->
+                <div id="chatMessages" class="space-y-6 max-w-4xl mx-auto hidden"></div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- INPUT COMPOSITE BAR -->
+            <!-- ========================================================== -->
+            <div class="px-8 pb-6 pt-2 flex-shrink-0">
+                <div id="inputComposite" class="max-w-4xl mx-auto">
+
+                    <!-- Main Input Row -->
+                    <div class="input-bar rounded-2xl overflow-hidden transition-all duration-300">
+                        <!-- Prompt Input + Mask Button -->
+                        <div class="flex items-center">
+                            <textarea id="promptInput" rows="1"
+                                class="flex-1 bg-transparent text-gray-800 placeholder-gray-500 px-5 py-4 text-sm resize-none outline-none"
+                                placeholder="Enter your prompts here..."></textarea>
+                            <button id="maskBtn"
+                                class="mask-button mr-3 px-6 py-2 rounded-xl font-bold text-sm transition-all duration-200">
+                                Mask
+                            </button>
+                        </div>
+
+                        <!-- Expanded: Masked Preview + Controls (hidden initially) -->
+                        <div id="maskPreview" class="hidden border-t border-gray-300/30">
+                            <!-- Masked text preview -->
+                            <div class="px-5 py-3">
+                                <div class="flex items-start justify-between">
+                                    <p id="maskedTextDisplay"
+                                        class="text-xs text-gray-500 flex-1 leading-relaxed font-mono"></p>
+                                    <span id="entityBadge"
+                                        class="ml-3 flex-shrink-0 bg-aegis-accent text-white text-xs font-bold min-w-[24px] h-6 px-2 rounded-full flex items-center justify-center">0</span>
+                                </div>
+                                <!-- Entity Stats Breakdown -->
+                                <div id="entityStatsRow" class="hidden flex flex-wrap gap-2 mt-2">
+                                </div>
+                            </div>
+
+                            <!-- RAG Context Preview (collapsible) -->
+                            <div id="ragPreviewSection" class="hidden px-5 pb-3">
+                                <button id="ragPreviewToggle"
+                                    class="flex items-center gap-2 text-xs font-semibold text-aegis-accent hover:text-aegis-accentHover transition-colors mb-2">
+                                    <svg class="w-3.5 h-3.5 transition-transform duration-200" id="ragPreviewArrow"
+                                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 5l7 7-7 7" />
+                                    </svg>
+                                    <span>📚 RAG Context Retrieved</span>
+                                    <span id="ragChunksBadge"
+                                        class="bg-aegis-accent/20 text-aegis-accent px-2 py-0.5 rounded-full text-[10px] font-bold">0
+                                        chunks</span>
+                                </button>
+                                <div id="ragPreviewContent"
+                                    class="hidden bg-black/10 rounded-xl p-4 text-xs text-gray-600 font-mono max-h-40 overflow-y-auto custom-scrollbar leading-relaxed border border-gray-300/30">
+                                </div>
+                            </div>
+
+                            <!-- Action Row -->
+                            <div class="flex items-center justify-between px-5 py-3">
+                                <div class="flex items-center gap-2">
+                                    <button id="addCustomMaskBtn"
+                                        class="px-4 py-1.5 rounded-lg border border-gray-400/40 text-gray-600 text-xs font-medium hover:border-aegis-accent hover:text-aegis-accent transition-colors">
+                                        Add Custom Mask
+                                    </button>
+                                    <!-- Inline custom mask input with type + persistence -->
+                                    <div id="customMaskInline" class="hidden flex items-center gap-2 flex-wrap">
+                                        <input id="customMaskTerm" type="text"
+                                            class="px-3 py-1.5 rounded-lg border border-gray-300/50 bg-transparent text-gray-700 text-xs outline-none focus:border-aegis-accent transition-colors w-28"
+                                            placeholder="Enter here..">
+                                        <select id="customMaskTypeSidebar"
+                                            class="px-2 py-1.5 rounded-lg border border-gray-300/50 bg-white/80 text-gray-700 text-xs outline-none focus:border-aegis-accent transition-colors cursor-pointer">
+                                            <option value="CUSTOM">CUSTOM</option>
+                                            <option value="PERSON">PERSON</option>
+                                            <option value="LOCATION">LOCATION</option>
+                                            <option value="ORGANIZATION">ORGANIZATION</option>
+                                        </select>
+                                        <select id="customMaskPersist"
+                                            class="px-2 py-1.5 rounded-lg border border-gray-300/50 bg-white/80 text-gray-700 text-xs outline-none focus:border-aegis-accent transition-colors cursor-pointer">
+                                            <option value="session">Session</option>
+                                            <option value="permanent">Permanent</option>
+                                        </select>
+                                        <button id="addCustomMaskConfirm"
+                                            class="w-6 h-6 rounded-full bg-aegis-success text-white flex items-center justify-center text-sm font-bold hover:scale-110 transition-transform"
+                                            title="Add custom mask">
+                                            +
+                                        </button>
+                                    </div>
+                                </div>
+                                <button id="sendBtn"
+                                    class="send-button px-5 py-2 rounded-xl font-bold text-sm transition-all duration-200">
+                                    Send to cloud <span class="ml-1">▷</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- TOAST NOTIFICATION -->
+    <!-- ================================================================== -->
+    <div id="toast" class="fixed top-6 right-6 z-50 hidden">
+        <div
+            class="bg-aegis-card border border-aegis-border rounded-xl px-5 py-3 shadow-2xl flex items-center gap-3 animate-fade-in">
+            <span id="toastIcon" class="text-lg">✅</span>
+            <span id="toastMessage" class="text-sm text-white"></span>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- LOADING OVERLAY -->
+    <!-- ================================================================== -->
+    <div id="loadingOverlay"
+        class="fixed inset-0 bg-black/60 z-40 hidden flex items-center justify-center backdrop-blur-sm">
+        <div
+            class="bg-aegis-card rounded-2xl px-8 py-6 flex flex-col items-center gap-4 shadow-2xl border border-aegis-border">
+            <div class="typing-indicator flex gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-aegis-accent animate-typing"
+                    style="animation-delay: 0s"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-aegis-accent animate-typing"
+                    style="animation-delay: 0.2s"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-aegis-accent animate-typing"
+                    style="animation-delay: 0.4s"></span>
+            </div>
+            <p id="loadingText" class="text-sm text-aegis-textSecondary">Processing...</p>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script src="js/app.js"></script>
+</body>
+
+</html>
